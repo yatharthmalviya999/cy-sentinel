@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSentinel Focus Dashboard</title>
+    <meta name="description" content="CyberSentinel AI-Powered Phishing Detection Dashboard — Real-time threat monitoring and URL analysis.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/topojson-client@3"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <link rel="stylesheet" href="/dashboard/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <h2>CY<span class="dot">·</span>SENTINEL</h2>
+            </div>
+
+            <!-- User Profile (populated by auth) -->
+            <div class="sidebar-user" id="sidebar-user" style="display:none">
+                <div class="user-avatar" id="user-avatar">?</div>
+                <div class="user-info">
+                    <div class="user-name" id="user-name">—</div>
+                    <div class="user-role" id="user-role">—</div>
+                </div>
+            </div>
+            
+            <button class="btn-new-task" id="btn-new-scan">
+                New Scan <i class="ph ph-plus"></i>
+            </button>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-view="dashboard" id="nav-dashboard">
+                    <i class="ph ph-squares-four"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-view="detections" id="nav-detections">
+                    <i class="ph ph-scan"></i> Detections
+                </a>
+                <a href="#" class="nav-item" data-view="incidents" id="nav-incidents">
+                    <i class="ph ph-warning-circle"></i> Incidents
+                </a>
+                <a href="#" class="nav-item" data-view="compliance" id="nav-compliance">
+                    <i class="ph ph-shield-check"></i> Compliance
+                </a>
+                <a href="#" class="nav-item" data-view="vault" id="nav-vault">
+                    <i class="ph ph-hard-drives"></i> Vault
+                </a>
+                <a href="#" class="nav-item" data-view="integrations" id="nav-integrations">
+                    <i class="ph ph-plugs"></i> Integrations
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item" id="nav-help">
+                    <i class="ph ph-question"></i> Help & Docs
+                </a>
+                <a href="#" class="nav-item nav-signout" id="nav-signout">
+                    <i class="ph ph-sign-out"></i> Sign Out
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+
+            <!-- ═══════ VIEW: Dashboard ═══════ -->
+            <div class="view-panel active" id="view-dashboard">
+                <!-- Top Metrics Row -->
+                <section class="metrics-row">
+                    <div class="metric-card" id="mc-phishing">
+                        <div class="metric-header">
+                            <span class="title">Phishing URLs Detected</span>
+                            <span class="trend up"><i class="ph ph-arrow-up-right"></i> <span id="trend-phishing">12%</span></span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="value" id="val-phishing">0</div>
+                            <div class="chart mini-bar-chart" id="chart-phishing"></div>
+                        </div>
+                        <div class="metric-footer" id="foot-phishing">—</div>
+                    </div>
+
+                    <div class="metric-card" id="mc-scans">
+                        <div class="metric-header">
+                            <span class="title">Total Scans</span>
+                            <span class="trend down"><i class="ph ph-arrow-down-right"></i> <span id="trend-scans">—</span></span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="value" id="val-scans">0</div>
+                            <div class="chart mini-radial" id="chart-scans"></div>
+                        </div>
+                        <div class="metric-footer" id="foot-scans">—</div>
+                    </div>
+
+                    <div class="metric-card" id="mc-score">
+                        <div class="metric-header">
+                            <span class="title">Avg Risk Score</span>
+                            <span class="trend up"><i class="ph ph-arrow-up-right"></i> <span id="trend-score">—</span></span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="value" id="val-score">0%</div>
+                            <div class="chart mini-gauge" id="chart-score"></div>
+                        </div>
+                        <div class="metric-footer" id="foot-score">—</div>
+                    </div>
+
+                    <div class="metric-card" id="mc-safe">
+                        <div class="metric-header">
+                            <span class="title">Safe URLs</span>
+                            <span class="trend down"><i class="ph ph-arrow-down-right"></i> <span id="trend-safe">—</span></span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="value" id="val-safe">0</div>
+                            <div class="chart mini-sparkline" id="chart-safe"></div>
+                        </div>
+                        <div class="metric-footer" id="foot-safe">—</div>
+                    </div>
+                </section>
+
+                <div class="content-split">
+                    <!-- Threat Map Area -->
+                    <section class="threat-map-section">
+                        <div class="section-header">
+                            <h3>Threat Map <span class="live-indicator"><span class="pulse-dot"></span> LIVE</span></h3>
+                            <div class="map-controls">
+                                <button class="map-btn" id="btn-reset-view" title="Reset View"><i class="ph ph-arrows-out"></i></button>
+                                <button class="map-btn" id="btn-toggle-heatmap" title="Toggle Heatmap"><i class="ph ph-fire"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="threat-map-wrapper">
+                            <div class="map-container">
+                                <div class="svg-map" id="world-map">
+                                    <div class="map-loading">
+                                        <div class="spinner"></div>
+                                        <span>Loading threat intelligence...</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Map Overlay: Stats -->
+                            <div class="map-overlay stats-panel">
+                                <div id="threat-stats">
+                                    <div class="stat-loading">Loading stats...</div>
+                                </div>
+                            </div>
+
+                            <!-- Map Overlay: Legend -->
+                            <div class="map-overlay legend-panel">
+                                <h4>Attack Types</h4>
+                                <div id="threat-map-legend">
+                                    <div class="legend-loading">Loading...</div>
+                                </div>
+                            </div>
+
+                            <!-- Map Overlay: Connection Status -->
+                            <div class="map-overlay status-panel">
+                                <div class="connection-status" id="connection-status">
+                                    <span class="status-dot connecting"></span>
+                                    <span class="status-text">Connecting...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Map Controls Below -->
+                        <div class="map-controls-bar" id="threat-map-controls">
+                            <!-- Populated by threat_map.js -->
+                        </div>
+                    </section>
+
+                    <!-- Recent Activity Feed -->
+                    <section class="recent-activity-section">
+                        <div class="section-header">
+                            <h3>Recent Activity</h3>
+                            <div class="filter-dropdown" id="filter-activity">
+                                <button class="filter-btn"><span id="filter-activity-text">Newest</span> <i class="ph ph-caret-down"></i></button>
+                                <div class="filter-menu">
+                                    <div class="filter-option active" data-value="newest">Newest</div>
+                                    <div class="filter-option" data-value="oldest">Oldest</div>
+                                    <div class="filter-option" data-value="risk">Highest Risk</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="activity-list" id="activity-list">
+                            <!-- Activity items populated via JS -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ═══════ VIEW: Detections ═══════ -->
+            <div class="view-panel" id="view-detections">
+                <div class="view-header">
+                    <h2><i class="ph ph-scan"></i> Detections</h2>
+                    <p class="view-desc">All URLs that have been scanned and their analysis results.</p>
+                </div>
+                <div class="search-bar-container">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" class="search-input" id="detection-search" placeholder="Search scanned URLs...">
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table" id="detections-table">
+                        <thead>
+                            <tr>
+                                <th>URL</th>
+                                <th>Score</th>
+                                <th>Verdict</th>
+                                <th>Top Reason</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detections-tbody">
+                            <!-- Rows populated via JS -->
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="detections-empty">
+                        <i class="ph ph-scan"></i>
+                        <p>No detections yet. Click <strong>New Scan</strong> to analyze a URL.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════ VIEW: Incidents ═══════ -->
+            <div class="view-panel" id="view-incidents">
+                <div class="view-header">
+                    <h2><i class="ph ph-warning-circle"></i> Incidents</h2>
+                    <p class="view-desc">Phishing URLs that were blocked and flagged as high-risk.</p>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table" id="incidents-table">
+                        <thead>
+                            <tr>
+                                <th>URL</th>
+                                <th>Score</th>
+                                <th>Top Reason</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incidents-tbody"></tbody>
+                    </table>
+                    <div class="empty-state" id="incidents-empty">
+                        <i class="ph ph-shield-check"></i>
+                        <p>No incidents recorded. The system is all clear!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════ VIEW: Compliance ═══════ -->
+            <div class="view-panel" id="view-compliance">
+                <div class="view-header">
+                    <h2><i class="ph ph-shield-check"></i> Compliance</h2>
+                    <p class="view-desc">Compliance overview against phishing protection benchmarks.</p>
+                </div>
+                <div class="compliance-grid">
+                    <div class="compliance-card pass">
+                        <div class="compliance-icon"><i class="ph ph-check-circle"></i></div>
+                        <h4>HTTPS Enforcement</h4>
+                        <p>All scanned URLs are checked for HTTPS encryption.</p>
+                        <span class="badge pass">PASS</span>
+                    </div>
+                    <div class="compliance-card pass">
+                        <div class="compliance-icon"><i class="ph ph-check-circle"></i></div>
+                        <h4>SHAP Explainability</h4>
+                        <p>Every prediction includes SHAP-based reasoning for transparency.</p>
+                        <span class="badge pass">PASS</span>
+                    </div>
+                    <div class="compliance-card pass">
+                        <div class="compliance-icon"><i class="ph ph-check-circle"></i></div>
+                        <h4>Model Accuracy</h4>
+                        <p>Current model accuracy: <strong id="compliance-accuracy">—</strong></p>
+                        <span class="badge pass">PASS</span>
+                    </div>
+                    <div class="compliance-card warn">
+                        <div class="compliance-icon"><i class="ph ph-warning"></i></div>
+                        <h4>Data Retention Policy</h4>
+                        <p>Scan history is stored in-memory only. No persistent audit log.</p>
+                        <span class="badge warn">REVIEW</span>
+                    </div>
+                    <div class="compliance-card pass">
+                        <div class="compliance-icon"><i class="ph ph-check-circle"></i></div>
+                        <h4>Trusted Domain Whitelist</h4>
+                        <p>130+ verified domains bypass model for zero false positives.</p>
+                        <span class="badge pass">PASS</span>
+                    </div>
+                    <div class="compliance-card pass">
+                        <div class="compliance-icon"><i class="ph ph-check-circle"></i></div>
+                        <h4>Real-time Protection</h4>
+                        <p>Chrome extension scans every URL change in real time.</p>
+                        <span class="badge pass">PASS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════ VIEW: Vault ═══════ -->
+            <div class="view-panel" id="view-vault">
+                <div class="view-header">
+                    <h2><i class="ph ph-hard-drives"></i> Vault</h2>
+                    <p class="view-desc">Export scan history and threat intelligence data.</p>
+                </div>
+                <div class="vault-actions">
+                    <button class="vault-btn" id="btn-export-csv">
+                        <i class="ph ph-file-csv"></i>
+                        <span>Export Detections (CSV)</span>
+                    </button>
+                    <button class="vault-btn" id="btn-export-json">
+                        <i class="ph ph-file-js"></i>
+                        <span>Export Detections (JSON)</span>
+                    </button>
+                    <button class="vault-btn" id="btn-clear-history">
+                        <i class="ph ph-trash"></i>
+                        <span>Clear Scan History</span>
+                    </button>
+                </div>
+                <div class="vault-info">
+                    <i class="ph ph-info"></i>
+                    <span>Total records in memory: <strong id="vault-count">0</strong></span>
+                </div>
+            </div>
+
+            <!-- ═══════ VIEW: Integrations ═══════ -->
+            <div class="view-panel" id="view-integrations">
+                <div class="view-header">
+                    <h2><i class="ph ph-plugs"></i> Integrations</h2>
+                    <p class="view-desc">Connected services and API endpoints.</p>
+                </div>
+                <div class="integrations-grid">
+                    <div class="integration-card">
+                        <div class="integration-icon"><i class="ph ph-flask"></i></div>
+                        <h4>Flask API</h4>
+                        <p class="integration-url">http://localhost:5050</p>
+                        <span class="integration-status checking" id="int-api-status">Checking...</span>
+                    </div>
+                    <div class="integration-card">
+                        <div class="integration-icon"><i class="ph ph-browser"></i></div>
+                        <h4>Chrome Extension</h4>
+                        <p class="integration-url" id="int-ext-desc">Manifest V3 Service Worker</p>
+                        <span class="integration-status checking" id="int-ext-status">Checking...</span>
+                    </div>
+                    <div class="integration-card">
+                        <div class="integration-icon"><i class="ph ph-brain"></i></div>
+                        <h4>XGBoost Model</h4>
+                        <p class="integration-url" id="int-model-features">Checking...</p>
+                        <p class="integration-url integration-detail" id="int-model-type"></p>
+                        <span class="integration-status checking" id="int-model-status">Checking...</span>
+                    </div>
+                    <div class="integration-card">
+                        <div class="integration-icon"><i class="ph ph-chart-bar"></i></div>
+                        <h4>SHAP Explainer</h4>
+                        <p class="integration-url" id="int-shap-type">Checking...</p>
+                        <span class="integration-status checking" id="int-shap-status">Checking...</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ═══════ MODAL: New Scan ═══════ -->
+    <div class="modal-overlay" id="scan-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="ph ph-scan"></i> New URL Scan</h3>
+                <button class="modal-close" id="modal-close"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <label for="scan-url-input">Enter URL to analyze</label>
+                <div class="input-group">
+                    <i class="ph ph-globe"></i>
+                    <input type="url" id="scan-url-input" placeholder="https://example.com/login" autocomplete="off">
+                </div>
+                <div class="scan-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="opt-whois" checked> WHOIS lookup
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="opt-web"> Web content analysis
+                    </label>
+                </div>
+                <button class="btn-scan" id="btn-run-scan">
+                    <i class="ph ph-magnifying-glass"></i> Analyze URL
+                </button>
+                <div class="scan-progress" id="scan-progress">
+                    <div class="spinner"></div>
+                    <span>Scanning...</span>
+                </div>
+            </div>
+            <div class="scan-result" id="scan-result">
+                <!-- Populated after scan -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════ MODAL: Help & Docs ═══════ -->
+    <div class="modal-overlay" id="help-modal">
+        <div class="modal modal-help">
+            <div class="modal-header">
+                <h3><i class="ph ph-question"></i> Help & Docs</h3>
+                <button class="modal-close" id="help-modal-close"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body help-body">
+                <div class="help-section">
+                    <h4><i class="ph ph-scan"></i> Quick Scan</h4>
+                    <p>Click <strong>New Scan</strong> in the sidebar to manually analyze any URL. The AI model will return a risk score (0–100), a verdict (safe/warning/blocked), and the top reasons behind its decision.</p>
+                </div>
+                <div class="help-section">
+                    <h4><i class="ph ph-chart-bar"></i> How Scoring Works</h4>
+                    <p><strong>0–30:</strong> Safe · <strong>31–60:</strong> Warning · <strong>61–100:</strong> Blocked</p>
+                    <p>Scores are powered by an XGBoost model trained on 3,000+ URLs with 61 features, explained by SHAP.</p>
+                </div>
+                <div class="help-section">
+                    <h4><i class="ph ph-code"></i> API Endpoints</h4>
+                    <p><code>POST /predict</code> — Single URL analysis<br>
+                       <code>POST /batch</code> — Batch analysis (up to 20 URLs)<br>
+                       <code>GET /health</code> — Server health check</p>
+                </div>
+                <div class="help-section">
+                    <h4><i class="ph ph-keyboard"></i> Keyboard Shortcuts</h4>
+                    <p><kbd>N</kbd> — Open New Scan modal<br>
+                       <kbd>Esc</kbd> — Close modals<br>
+                       <kbd>1-6</kbd> — Switch sidebar views</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════ TOAST NOTIFICATIONS ═══════ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/dashboard/script.js"></script>
+    <script src="/dashboard/threat_map.js"></script>
+</body>
+</html>

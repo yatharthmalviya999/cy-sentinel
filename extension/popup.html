@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberSentinel</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L3 7V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V7L12 2Z" 
+                  fill="url(#shieldGrad)" opacity="0.9"/>
+            <path d="M12 2L3 7V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V7L12 2Z" 
+                  stroke="url(#shieldStroke)" stroke-width="1.5" fill="none"/>
+            <path d="M9 12L11 14L15 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="shieldGrad" x1="3" y1="2" x2="21" y2="24">
+                <stop offset="0%" stop-color="#6366F1"/>
+                <stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+              <linearGradient id="shieldStroke" x1="3" y1="2" x2="21" y2="24">
+                <stop offset="0%" stop-color="#818CF8"/>
+                <stop offset="100%" stop-color="#A78BFA"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>CyberSentinel</h1>
+          <span class="logo-subtitle">AI Phishing Shield</span>
+        </div>
+      </div>
+      <div class="status-dot" id="statusDot" title="API Status"></div>
+    </header>
+
+    <!-- Current URL -->
+    <div class="url-bar" id="urlBar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
+      <span id="currentUrl" class="url-text">Scanning...</span>
+    </div>
+
+    <!-- Score Ring -->
+    <div class="score-section" id="scoreSection">
+      <div class="score-ring-container">
+        <svg class="score-ring" viewBox="0 0 120 120">
+          <circle class="score-ring-bg" cx="60" cy="60" r="52" />
+          <circle class="score-ring-progress" id="scoreRingProgress" cx="60" cy="60" r="52" />
+        </svg>
+        <div class="score-value">
+          <span class="score-number" id="scoreNumber">--</span>
+          <span class="score-label">Risk</span>
+        </div>
+      </div>
+      <div class="verdict-badge" id="verdictBadge">
+        <span class="verdict-icon" id="verdictIcon">⏳</span>
+        <span class="verdict-text" id="verdictText">Scanning</span>
+      </div>
+    </div>
+
+    <!-- Reasons -->
+    <div class="reasons-section" id="reasonsSection" style="display: none;">
+      <h3 class="section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        Analysis Details
+      </h3>
+      <div class="reasons-list" id="reasonsList"></div>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-section" id="errorSection" style="display: none;">
+      <div class="error-icon">⚠️</div>
+      <p class="error-text">Unable to analyze this page</p>
+      <p class="error-subtext" id="errorSubtext">Make sure the CyberSentinel API is running</p>
+    </div>
+
+    <!-- History -->
+    <div class="history-section" id="historySection">
+      <h3 class="section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Recent Scans
+      </h3>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>CyberSentinel v1.0</span>
+      <span class="footer-dot">•</span>
+      <span>XGBoost + SHAP</span>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

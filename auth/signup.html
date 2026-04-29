@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up — CyberSentinel</title>
+    <meta name="description" content="Create your CyberSentinel account for AI-powered phishing detection.">
+    <link rel="stylesheet" href="/auth/auth.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card wide">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L3 7V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V7L12 2Z" fill="white" opacity="0.9"/>
+                        <path d="M9 12L11 14L15 10" stroke="rgba(0,0,0,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h1>CY<span class="dot">·</span>SENTINEL</h1>
+                <p>Create your security account</p>
+            </div>
+
+            <form id="signup-form" autocomplete="on">
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <div class="input-wrapper">
+                        <span class="icon">👤</span>
+                        <input type="text" id="full_name" name="name" placeholder="John Doe" autocomplete="name" required>
+                    </div>
+                    <div class="field-error" id="full_name-error"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <span class="icon">✉</span>
+                            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                        </div>
+                        <div class="field-error" id="email-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <div class="input-wrapper">
+                            <span class="icon">@</span>
+                            <input type="text" id="username" name="username" placeholder="johndoe" autocomplete="username" required>
+                            <span class="availability-indicator" id="username-availability"></span>
+                        </div>
+                        <div class="field-error" id="username-error"></div>
+                        <div class="field-hint">3+ characters, letters, numbers, underscores</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <span class="icon">⚿</span>
+                            <input type="password" id="password" name="new-password" placeholder="Min 8 characters" autocomplete="new-password" required>
+                            <button type="button" class="toggle-password" aria-label="Toggle password">◎</button>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+                            <div class="strength-text" id="strength-text"></div>
+                        </div>
+                        <div class="field-error" id="password-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <span class="icon">⚿</span>
+                            <input type="password" id="confirm_password" name="confirm-password" placeholder="Re-enter password" autocomplete="new-password" required>
+                        </div>
+                        <div class="field-error" id="confirm_password-error"></div>
+                    </div>
+                </div>
+
+                <label style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:8px;display:block;">Role</label>
+                <div class="role-selector">
+                    <label class="role-option selected">
+                        <input type="radio" name="role" value="analyst" checked>
+                        <span class="role-icon">🔍</span>
+                        <span class="role-name">Analyst</span>
+                        <span class="role-desc">Monitor & analyze threats</span>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="admin">
+                        <span class="role-icon">⚙</span>
+                        <span class="role-name">Admin</span>
+                        <span class="role-desc">Full system access</span>
+                    </label>
+                </div>
+
+                <div class="terms-wrap">
+                    <input type="checkbox" id="terms" required>
+                    <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                </div>
+
+                <button type="submit" class="btn-auth" id="btn-signup">
+                    <span class="btn-text">Create Account</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="/login">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/auth/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (redirectIfAuthenticated()) return;
+
+            initPasswordToggles();
+            initUsernameCheck();
+            initRoleSelector();
+
+            // Password strength meter
+            const pwInput = document.getElementById('password');
+            pwInput.addEventListener('input', () => updateStrengthMeter(pwInput.value));
+
+            const form = document.getElementById('signup-form');
+            const btn = document.getElementById('btn-signup');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearAllErrors();
+
+                const full_name = document.getElementById('full_name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                const confirmPw = document.getElementById('confirm_password').value;
+                const role = document.querySelector('input[name="role"]:checked')?.value || 'analyst';
+                const terms = document.getElementById('terms').checked;
+
+                // Validate
+                let valid = true;
+                if (!full_name || full_name.length < 2) { showFieldError('full_name', 'Name is required (min 2 characters).'); valid = false; }
+                if (!validateEmail(email)) { showFieldError('email', 'Please enter a valid email.'); valid = false; }
+                if (!username || username.length < 3 || !/^[a-zA-Z0-9_]+$/.test(username)) { showFieldError('username', 'Min 3 chars, letters/numbers/underscores only.'); valid = false; }
+                if (password.length < 8) { showFieldError('password', 'Password must be at least 8 characters.'); valid = false; }
+                if (password !== confirmPw) { showFieldError('confirm_password', 'Passwords do not match.'); valid = false; }
+                if (!terms) { showToast('Please accept the terms.', 'error'); valid = false; }
+                if (!valid) return;
+
+                setLoading(btn, true);
+
+                try {
+                    const data = await authFetch('/auth/signup', { full_name, email, username, password, role });
+                    saveToken(data.token, data.user, false);
+                    showToast('Account created! Redirecting...', 'success');
+                    setTimeout(() => window.location.href = '/dashboard', 800);
+                } catch (err) {
+                    showToast(err.message, 'error');
+                    if (err.message.includes('email')) showFieldError('email', err.message);
+                    else if (err.message.includes('username')) showFieldError('username', err.message);
+                } finally {
+                    setLoading(btn, false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚠️ Phishing Site Blocked — CyberSentinel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --danger-primary: #EF4444;
+      --danger-dark: #DC2626;
+      --danger-glow: rgba(239, 68, 68, 0.3);
+      --bg-dark: #0A0A0F;
+      --bg-card: rgba(20, 20, 30, 0.8);
+      --text-primary: #F5F5F7;
+      --text-secondary: #9CA3AF;
+      --border-subtle: rgba(239, 68, 68, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(239, 68, 68, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(55, 48, 163, 0.06) 0%, transparent 60%);
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(239, 68, 68, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(239, 68, 68, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridMove 20s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(60px, 60px); }
+    }
+
+    .page-container {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+      animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.95) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Shield icon */
+    .shield-icon {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 24px;
+      position: relative;
+    }
+
+    .shield-icon svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 30px var(--danger-glow));
+      animation: shieldPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes shieldPulse {
+      0%, 100% { filter: drop-shadow(0 0 20px var(--danger-glow)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 40px var(--danger-glow)); transform: scale(1.03); }
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--danger-primary);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* Blocked URL card */
+    .blocked-url-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .blocked-url-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--danger-primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .blocked-url-value {
+      font-size: 13px;
+      color: var(--text-secondary);
+      word-break: break-all;
+      line-height: 1.5;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    /* Score display */
+    .score-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .score-badge {
+      background: var(--danger-primary);
+      color: white;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px var(--danger-glow);
+    }
+
+    .score-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Reasons list */
+    .reasons-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      text-align: left;
+      backdrop-filter: blur(10px);
+    }
+
+    .reasons-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .reason-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .reason-row:last-child { border-bottom: none; }
+
+    .reason-bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--danger-primary);
+      margin-top: 5px;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px var(--danger-glow);
+    }
+
+    .reason-content {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    /* Powered by */
+    .powered-by {
+      margin-top: 32px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.2);
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <!-- Shield Icon -->
+    <div class="shield-icon">
+      <svg viewBox="0 0 100 100" fill="none">
+        <path d="M50 5L10 25V50C10 75 26 92 50 98C74 92 90 75 90 50V25L50 5Z"
+              fill="rgba(239, 68, 68, 0.15)"
+              stroke="#EF4444" stroke-width="3"/>
+        <line x1="35" y1="35" x2="65" y2="65" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>
+        <line x1="65" y1="35" x2="35" y2="65" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <h1>Phishing Site Blocked</h1>
+    <p class="subtitle">CyberSentinel has blocked this page because it appears to be a phishing attempt designed to steal your information.</p>
+
+    <!-- Blocked URL -->
+    <div class="blocked-url-card">
+      <div class="blocked-url-label">Blocked URL</div>
+      <div class="blocked-url-value" id="blockedUrl">Loading...</div>
+    </div>
+
+    <!-- Risk Score -->
+    <div class="score-display">
+      <div class="score-badge" id="riskScore">--</div>
+      <div class="score-text">/ 100 risk score</div>
+    </div>
+
+    <!-- Reasons -->
+    <div class="reasons-card" id="reasonsCard" style="display: none;">
+      <div class="reasons-title">Why was this blocked?</div>
+      <div id="reasonsList"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn btn-primary" id="btnGoBack">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Go Back to Safety
+      </button>
+      <button class="btn btn-secondary" id="btnProceed">
+        Proceed Anyway
+      </button>
+    </div>
+
+    <div class="powered-by">Protected by CyberSentinel • XGBoost + SHAP AI</div>
+  </div>
+
+  <script src="blocked.js"></script>
+</body>
+</html>

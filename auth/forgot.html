@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password — CyberSentinel</title>
+    <meta name="description" content="Reset your CyberSentinel account password.">
+    <link rel="stylesheet" href="/auth/auth.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L3 7V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V7L12 2Z" fill="white" opacity="0.9"/>
+                        <path d="M9 12L11 14L15 10" stroke="rgba(0,0,0,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h1>CY<span class="dot">·</span>SENTINEL</h1>
+                <p>Reset your password</p>
+            </div>
+
+            <!-- Request Form -->
+            <form id="forgot-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrapper">
+                        <span class="icon">✉</span>
+                        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+                    <div class="field-error" id="email-error"></div>
+                    <div class="field-hint">Enter the email associated with your account. A reset token will be printed to the server console.</div>
+                </div>
+
+                <button type="submit" class="btn-auth" id="btn-forgot">
+                    <span class="btn-text">Send Reset Token</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+
+            <!-- Success State -->
+            <div class="success-state" id="success-state">
+                <div class="success-icon">✓</div>
+                <h3>Check the Server Console</h3>
+                <p>If an account exists with that email, a password reset token has been printed to the terminal running CyberSentinel.</p>
+                <a href="/login" class="forgot-link" style="margin-top: 8px;">← Back to Login</a>
+            </div>
+
+            <div class="auth-footer" id="footer-link">
+                <a href="/login">← Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/auth/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (redirectIfAuthenticated()) return;
+
+            const form = document.getElementById('forgot-form');
+            const btn = document.getElementById('btn-forgot');
+            const successState = document.getElementById('success-state');
+            const footerLink = document.getElementById('footer-link');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearAllErrors();
+
+                const email = document.getElementById('email').value.trim();
+                if (!validateEmail(email)) {
+                    showFieldError('email', 'Please enter a valid email address.');
+                    return;
+                }
+
+                setLoading(btn, true);
+
+                try {
+                    await authFetch('/auth/forgot-password', { email });
+                    form.style.display = 'none';
+                    footerLink.style.display = 'none';
+                    successState.classList.add('visible');
+                } catch (err) {
+                    showToast(err.message, 'error');
+                } finally {
+                    setLoading(btn, false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

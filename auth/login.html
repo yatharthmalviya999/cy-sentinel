@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — CyberSentinel</title>
+    <meta name="description" content="Sign in to CyberSentinel AI-Powered Phishing Detection Dashboard.">
+    <link rel="stylesheet" href="/auth/auth.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <!-- Logo -->
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L3 7V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V7L12 2Z" fill="white" opacity="0.9"/>
+                        <path d="M9 12L11 14L15 10" stroke="rgba(0,0,0,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h1>CY<span class="dot">·</span>SENTINEL</h1>
+                <p>Sign in to your security dashboard</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" autocomplete="on">
+                <div class="form-group">
+                    <label for="identifier">Email or Username</label>
+                    <div class="input-wrapper">
+                        <span class="icon">✉</span>
+                        <input type="text" id="identifier" name="username" placeholder="you@example.com" autocomplete="username" required>
+                    </div>
+                    <div class="field-error" id="identifier-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <span class="icon">⚿</span>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                        <button type="button" class="toggle-password" aria-label="Toggle password">◎</button>
+                    </div>
+                    <div class="field-error" id="password-error"></div>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-wrap">
+                        <input type="checkbox" id="remember">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="/forgot-password" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-auth" id="btn-login">
+                    <span class="btn-text">Sign In</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Don't have an account? <a href="/signup">Create one</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/auth/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Redirect if already logged in
+            if (redirectIfAuthenticated()) return;
+
+            initPasswordToggles();
+
+            const form = document.getElementById('login-form');
+            const btn = document.getElementById('btn-login');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearAllErrors();
+
+                const identifier = document.getElementById('identifier').value.trim();
+                const password = document.getElementById('password').value;
+                const remember = document.getElementById('remember').checked;
+
+                // Validate
+                if (!identifier) { showFieldError('identifier', 'Please enter your email or username.'); return; }
+                if (!password) { showFieldError('password', 'Please enter your password.'); return; }
+
+                setLoading(btn, true);
+
+                try {
+                    const data = await authFetch('/auth/login', { identifier, password, remember });
+                    saveToken(data.token, data.user, remember);
+                    showToast('Welcome back!', 'success');
+                    setTimeout(() => window.location.href = '/dashboard', 600);
+                } catch (err) {
+                    showToast(err.message, 'error');
+                    if (err.message.includes('credentials')) {
+                        showFieldError('password', 'Invalid email/username or password.');
+                    }
+                } finally {
+                    setLoading(btn, false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
