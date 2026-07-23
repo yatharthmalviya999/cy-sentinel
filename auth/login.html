@@ -57,6 +57,14 @@
                 </button>
             </form>
 
+            <div class="auth-divider"><span>or</span></div>
+
+            <button type="button" class="btn-guest" id="btn-guest">
+                <span class="guest-icon">👤</span>
+                <span class="btn-text">Continue as Guest</span>
+                <div class="spinner"></div>
+            </button>
+
             <div class="auth-footer">
                 Don't have an account? <a href="/signup">Create one</a>
             </div>
@@ -102,6 +110,24 @@
                     }
                 } finally {
                     setLoading(btn, false);
+                }
+            });
+
+            // Guest login handler
+            const guestBtn = document.getElementById('btn-guest');
+            guestBtn.addEventListener('click', async () => {
+                setLoading(guestBtn, true);
+                try {
+                    const resp = await fetch(`${API_BASE}/auth/guest`, { method: 'POST' });
+                    const data = await resp.json();
+                    if (!resp.ok) throw new Error(data.error || 'Guest login failed');
+                    saveToken(data.token, data.user, false);
+                    showToast('Welcome, Guest!', 'success');
+                    setTimeout(() => window.location.href = '/dashboard', 600);
+                } catch (err) {
+                    showToast(err.message, 'error');
+                } finally {
+                    setLoading(guestBtn, false);
                 }
             });
         });

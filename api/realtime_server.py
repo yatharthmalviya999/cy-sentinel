@@ -4,6 +4,11 @@ CyberSentinel Real-Time Threat Intelligence Server
 WebSocket server that streams live cyber threat data to the dashboard.
 """
 
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import asyncio
 import json
 import random

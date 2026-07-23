@@ -5,6 +5,10 @@ Provides real-time phishing detection via REST API.
 
 import os
 import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import json
 import time
 import re
@@ -502,6 +506,33 @@ def auth_login():
         'message': 'Login successful',
         'token': token,
         'user': user,
+    })
+
+
+@app.route('/auth/guest', methods=['POST'])
+def auth_guest():
+    """Create a temporary guest session with limited access."""
+    import random
+    guest_id = f"guest_{secrets.token_hex(4)}"
+    guest_user = {
+        'id': guest_id,
+        'username': guest_id,
+        'full_name': 'Guest User',
+        'role': 'guest',
+    }
+    # Short-lived token for guests (2 hours)
+    payload = {
+        'user_id': guest_id,
+        'username': guest_id,
+        'role': 'guest',
+        'exp': datetime.now(timezone.utc) + timedelta(hours=2),
+        'iat': datetime.now(timezone.utc),
+    }
+    token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    return jsonify({
+        'message': 'Guest session created',
+        'token': token,
+        'user': guest_user,
     })
 
 

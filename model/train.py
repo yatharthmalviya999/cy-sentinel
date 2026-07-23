@@ -5,8 +5,12 @@ Trains the phishing detection classifier and creates SHAP explainer.
 
 import os
 import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import json
-import joblib
+import joblib  # type: ignore[import]
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -72,7 +76,7 @@ def train_model():
     
     # ── 4. Train XGBoost ─────────────────────────────
     print("\n🚀 Step 4: Training XGBoost classifier...")
-    from xgboost import XGBClassifier
+    from xgboost import XGBClassifier  # type: ignore[import]
     
     model = XGBClassifier(
         n_estimators=200,
@@ -131,7 +135,7 @@ def train_model():
     
     # ── 7. SHAP Explainer ────────────────────────────
     print("\n🔬 Step 7: Creating SHAP explainer...")
-    import shap
+    import shap  # type: ignore[import]
     explainer = shap.TreeExplainer(model)
     
     # Quick validation

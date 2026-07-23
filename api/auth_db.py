@@ -4,13 +4,18 @@ Handles user storage, password hashing, and token management using SQLite.
 """
 
 import os
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import sqlite3
 import secrets
 import hashlib
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-import bcrypt
+
 
 # ─── Database Path ────────────────────────────────────────────────────────────
 
@@ -58,19 +63,20 @@ def init_db():
 # ─── Password Hashing ────────────────────────────────────────────────────────
 
 def hash_password(password: str) -> str:
-    """Hash a password using bcrypt with 12 rounds."""
-    salt = bcrypt.gensalt(rounds=12)
-    hashed = bcrypt.hashpw(password.encode('utf-8'), salt)
-    return hashed.decode('utf-8')
+    """Hash a password using PBKDF2-HMAC-SHA256 with 600 000 iterations."""
+    salt = os.urandom(32)
+    hashed = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 600_000)
+    return salt.hex() + ':' + hashed.hex()
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    """Verify a password against its bcrypt hash."""
+    """Verify a password against its PBKDF2-HMAC-SHA256 hash."""
     try:
-        return bcrypt.checkpw(
-            password.encode('utf-8'),
-            password_hash.encode('utf-8')
-        )
+        salt_hex, hash_hex = password_hash.split(':')
+        salt = bytes.fromhex(salt_hex)
+        expected = bytes.fromhex(hash_hex)
+        actual = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 600_000)
+        return secrets.compare_digest(actual, expected)
     except Exception:
         return False
 
